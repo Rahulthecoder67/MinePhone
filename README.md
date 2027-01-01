@@ -1,8 +1,23 @@
-# MinePhone — Minecraft Java 26.3 (Fabric) Multiplayer Smartphone Ecosystem
+# MinePhone — Minecraft Java (Fabric) Multiplayer Smartphone Ecosystem
 
-MinePhone adds an Android-style smartphone ecosystem to Minecraft Java Edition **26.3** (Fabric).
-Built with **Java 25**, Fabric Loader 0.20.1, Fabric API 0.170.0+26.3, Fabric Loom 1.20-SNAPSHOT,
-Gradle 9.9.4. Minecraft 26.x ships unobfuscated (Mojang names), so the code uses Mojang mappings.
+MinePhone adds an Android-style smartphone ecosystem to Minecraft Java Edition (Fabric): phone UI,
+camera + gallery, virtual SIM, DRX Money bank, player marketplace, economy villagers, MineGram,
+MineTube, contacts/messages/calls and Flappy Bird. Built with **Java 25** and Mojang mappings.
+
+## Downloads
+
+| File | Minecraft | Fabric Loader | Fabric API (required) | MinePhone JAR |
+|---|---|---|---|---|
+| **26.3 build** | 26.3 | 0.20.1 | [0.170.0+26.3](https://cdn.modrinth.com/data/P7dR8mSH/versions/uim1dISX/fabric-api-0.170.0%2B26.3.jar) · [Modrinth](https://modrinth.com/mod/fabric-api/version/0.170.0+26.3) | [minephone-1.0.0.jar](https://github.com/Rahulthecoder67/MinePhone/releases/download/v1.0.0/minephone-1.0.0.jar) |
+| **26.1.2 build** | 26.1.2 | 0.19.5 | [0.155.5+26.1.2](https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar) · [Modrinth](https://modrinth.com/mod/fabric-api/version/0.155.5+26.1.2) | [minephone-1.0.0+26.1.2.jar](https://github.com/Rahulthecoder67/MinePhone/releases/download/v1.0.0-26.1.2/minephone-1.0.0%2B26.1.2.jar) |
+
+- **Fabric Loader installer:** https://fabricmc.net/use/installer/ (pick Minecraft 26.3 + Loader 0.20.1, or 26.1.2 + Loader 0.19.5)
+- **Releases page:** https://github.com/Rahulthecoder67/MinePhone/releases
+- **Fabric API on Maven (Gradle):** `net.fabricmc.fabric-api:fabric-api:0.170.0+26.3` (26.3) or `0.155.5+26.1.2` (26.1.2) from `https://maven.fabricmc.net/`.
+
+Put the matching `fabric-api-*.jar` and the matching `minephone-*.jar` into the game's `mods/` folder
+(client or server). You need **Java 25** to run Minecraft 26.x. The 26.1.2 JAR is built from this
+`26.1.2` branch; the 26.3 JAR is built from `main`.
 
 ## What is inside
 
@@ -34,8 +49,9 @@ Gradle 9.9.4. Minecraft 26.x ships unobfuscated (Mojang names), so the code uses
   viewfinder. No YouTube import.
 * **Camera** — Captures the real Minecraft framebuffer via `net.minecraft.client.Screenshot` and
   `NativeImage`; the viewfinder is a transparent cutout so the world shows live.
-* **Not compiled here**: there is no build machine in this workspace. The project is prepared for
-  GitHub Actions (`.github/workflows/build.yml`, JDK 25 + Gradle 9.9.4) or a local `gradle build`.
+* **Build**: compiled with GitHub Actions (`.github/workflows/build.yml`, JDK 25 + Gradle 9.9.4) for
+  both 26.3 (`main`) and 26.1.2 (`26.1.2` branch); the built JARs are on the releases page.
+  In-game play has not been tested yet.
 
 ## Building
 
@@ -43,13 +59,13 @@ Requires **JDK 25** and **Gradle 9.9.4** (or the included GitHub Actions workflo
 
 ```bash
 gradle build
-# JAR: build/libs/minephone-1.0.0.jar
+# JAR: build/libs/minephone-*.jar
 ```
 
 ## Install on a server
 
-1. Fabric Loader 0.20.1 for Minecraft 26.3 + Fabric API 0.170.0+26.3.
-2. Put `minephone-1.0.0.jar` and Fabric API in `mods/`.
+1. Fabric Loader 0.20.1 for Minecraft 26.3 (or Loader 0.19.5 for 26.1.2) + matching Fabric API.
+2. Put `minephone-*.jar` and the Fabric API jar in `mods/`.
 3. Start once; `config/minephone.json` and `world/minephone/` are created.
 
 ## Commands
@@ -70,6 +86,7 @@ Operator (GameMaster+): `/rha give`, `/rha set`, `/rha shop <MINER|BUILDER|FARME
 - [x] MineGram and MineTube, Contacts, Messages, Calls
 - [x] Multiplayer sync, server-validated packets, chunked uploads, persistent storage
 - [x] Admin commands gated by permission level
+- [x] Compiles for Minecraft 26.3 (Loader 0.20.1) and Minecraft 26.1.2 (Loader 0.19.5)
 - [ ] Direct MP4/WebM playback (not possible in MC GUI — frame clips instead)
 - [ ] Voice audio carried by the Minecraft server (not possible — external Jitsi room link)
 
