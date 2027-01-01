@@ -4,6 +4,20 @@ MinePhone adds an Android-style smartphone ecosystem to Minecraft Java Edition *
 Built with **Java 25**, Fabric Loader 0.20.1, Fabric API 0.170.0+26.3, Fabric Loom 1.20-SNAPSHOT,
 Gradle 9.9.4. Minecraft 26.x ships unobfuscated (Mojang names), so the code uses Mojang mappings.
 
+## Downloads (for players)
+
+| File | Where to get it |
+|---|---|
+| **MinePhone mod JAR** (compiled, 26.3) | [minephone-1.0.0.jar](https://github.com/Rahulthecoder67/MinePhone/releases/download/v1.0.0/minephone-1.0.0.jar) |
+| **Fabric API 0.170.0+26.3** (required dependency) | [Modrinth page](https://modrinth.com/mod/fabric-api/version/0.170.0+26.3) · [direct .jar](https://cdn.modrinth.com/data/P7dR8mSH/versions/uim1dISX/fabric-api-0.170.0%2B26.3.jar) |
+| **Fabric Loader 0.20.1** | [Fabric installer](https://fabricmc.net/use/installer/) (pick Minecraft 26.3 + Loader 0.20.1) |
+
+Put both `fabric-api-0.170.0+26.3.jar` and `minephone-1.0.0.jar` into the game's `mods/` folder
+(client or server). You need **Java 25** to run Minecraft 26.3.
+
+Fabric API on Maven (for Gradle): `net.fabricmc.fabric-api:fabric-api:0.170.0+26.3`
+from `https://maven.fabricmc.net/`.
+
 ## What is inside
 
 | Module | Package | Status |
@@ -34,8 +48,7 @@ Gradle 9.9.4. Minecraft 26.x ships unobfuscated (Mojang names), so the code uses
   viewfinder. No YouTube import.
 * **Camera** — Captures the real Minecraft framebuffer via `net.minecraft.client.Screenshot` and
   `NativeImage`; the viewfinder is a transparent cutout so the world shows live.
-* **Not compiled here**: there is no build machine in this workspace. The project is prepared for
-  GitHub Actions (`.github/workflows/build.yml`, JDK 25 + Gradle 9.9.4) or a local `gradle build`.
+* **Build**: compiled with GitHub Actions (`.github/workflows/build.yml`, JDK 25 + Gradle 9.9.4); the built JAR is on the [v1.0.0 release](https://github.com/Rahulthecoder67/MinePhone/releases/tag/v1.0.0). In-game play has not been tested yet.
 
 ## Building
 
