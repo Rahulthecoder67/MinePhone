@@ -47,6 +47,11 @@ public final class ImageCache {
         }
     }
 
+    /** Returns the registered texture for a key, or null if it is not loaded. */
+    public static Identifier id(String key) {
+        return IDS.get(key);
+    }
+
     public static void putDirect(String key, Identifier id, int w, int h) {
         IDS.put(key, id);
         SIZES.put(key, new int[]{w, h});
