@@ -9,7 +9,8 @@ public class AppSearchApp extends App {
     private static final String[][] APPS = {
             {"Camera", "camera"}, {"Gallery", "gallery"}, {"SIM Manager", "sim"}, {"Bank", "bank"},
             {"Contacts", "contacts"}, {"Messages", "messages"}, {"Calls", "calls"}, {"MineGram", "minegram"},
-            {"MineTube", "minetube"}, {"Marketplace", "market"}, {"Flappy Bird", "flappy"}, {"Settings", "settings"}
+            {"MineTube", "minetube"}, {"Marketplace", "market"}, {"Flappy Bird", "flappy"}, {"Settings", "settings"},
+            {"GPS", "gps"}
     };
 
     @Override
@@ -49,6 +50,7 @@ public class AppSearchApp extends App {
             case "Marketplace" -> phone.push(new MarketplaceApp());
             case "Flappy Bird" -> phone.push(new FlappyApp());
             case "Settings" -> phone.push(new SettingsApp());
+            case "GPS" -> phone.push(new GpsApp());
             default -> {
             }
         }
