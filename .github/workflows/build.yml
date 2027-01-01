@@ -21,8 +21,8 @@ jobs:
           set -e
           for z in *.zip zips/*.zip; do
             if [ -f "$z" ]; then
-              echo "Unpacking $z (keeping current README.md)"
-              unzip -o -q "$z" -d . -x README.md
+              echo "Unpacking $z (keeping current README.md and sources)"
+              unzip -o -q "$z" -d . -x README.md 'src/*' .pack/make_assets.py .pack/fix.py
             fi
           done
           ls -la
@@ -36,6 +36,11 @@ jobs:
             echo "ready=false" >> "$GITHUB_OUTPUT"
             echo "No sources yet"
           fi
+
+      - name: Generate textures (phone item, spawn eggs, icon)
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          if [ -f .pack/make_assets.py ]; then python3 .pack/make_assets.py .; fi
 
       - name: Apply 26.3 API fixes
         if: steps.check.outputs.ready == 'true'
@@ -82,8 +87,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.0.0"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "MinePhone 26.3 v1.0.0" --notes "Automated build of MinePhone for Minecraft 26.3 (Fabric)"
+          TAG="v1.1.0"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "MinePhone 26.3 v1.1.0" --notes "MinePhone 26.3 v1.1.0: phone texture fix, camera zoom + 360-degree look, zoomable photos, GPS app"
           for f in build/libs/*.jar; do
             case "$f" in *-sources.jar) continue;; esac
             echo "Uploading $f"
