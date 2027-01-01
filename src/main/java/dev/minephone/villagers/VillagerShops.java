@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.util.Prediction;
 
 /** Custom DRX economy villagers: buy/sell resources for $ with persistent stock + demand-based pricing (26.3). */
 public final class VillagerShops {
@@ -124,7 +125,7 @@ public final class VillagerShops {
         if (BankManager.getAccount(player.getUUID()) == null) return "Open a DRX Money account first";
         Offer offer = findOffer(prof, itemId);
         if (offer == null) return "Villager does not buy that";
-        Item item = BuiltInRegistries.ITEM.get(Identifier.parse(itemId));
+        Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(itemId));
         if (item == Items.AIR) return "Invalid item";
         if (!MarketplaceManager.removeFromInventory(player.getInventory(), item, count)) return "You do not have enough items";
         long unit = unitBuyFromPlayer(prof, offer);
@@ -143,7 +144,7 @@ public final class VillagerShops {
         if (BankManager.getAccount(player.getUUID()) == null) return "Open a DRX Money account first";
         Offer offer = findOffer(prof, itemId);
         if (offer == null) return "Villager does not sell that";
-        Item item = BuiltInRegistries.ITEM.get(Identifier.parse(itemId));
+        Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(itemId));
         if (item == Items.AIR) return "Invalid item";
         long unit = unitSellToPlayer(prof, offer);
         long total = unit * count;
@@ -155,7 +156,7 @@ public final class VillagerShops {
                 "Bought " + itemName + " x" + count + " from " + prof.display, prof.display)) {
             return "Insufficient balance";
         }
-        if (!player.getInventory().add(stack)) player.drop(stack, false);
+        if (!player.getInventory().add(stack)) player.drop(stack, false, Prediction.SERVER_ONLY);
         player.getInventory().setChanged();
         recordTrade(prof, offer, count, 0);
         NotifyManager.push(player.getUUID(), "bank", "DRX Bank", "Spent $" + total + " buying " + itemName + " x" + count);

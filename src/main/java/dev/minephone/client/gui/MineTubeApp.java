@@ -49,7 +49,7 @@ public class MineTubeApp extends App {
                 Ui.rect(ctx, 46, y + 21, 4, 8, Theme.DANGER);
                 Ui.trimText(ctx, tr, v.get("title").getAsString(), 76, y + 6, 158, Theme.TEXT);
                 Ui.text(ctx, tr, v.get("ownerName").getAsString() + " - " + v.get("views").getAsInt() + " views", 76, y + 19, Theme.MUTED);
-                Ui.text(ctx, tr, "Like " + v.get("likeCount").getAsInt() + "  Comments " + v.get("commentCount").getAsInt() + "  " + v.get("frameCount").asInt() + " frames", 76, y + 32, Theme.MUTED);
+                Ui.text(ctx, tr, "Like " + v.get("likeCount").getAsInt() + "  Comments " + v.get("commentCount").getAsInt() + "  " + v.get("frameCount").getAsInt() + " frames", 76, y + 32, Theme.MUTED);
             }
             y += 54;
         }

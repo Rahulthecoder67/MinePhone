@@ -71,7 +71,7 @@ public class ShopScreen extends Screen {
             if (y + rowH > clipTop && y < clipBottom) {
                 Ui.card(ctx, ox + 8, y, W - 16, rowH - 2, Theme.CARD, false);
                 try {
-                    ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(Identifier.parse(o.get("item").getAsString())));
+                    ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(o.get("item").getAsString())));
                     ctx.fakeItem(stack, ox + 12, y + 3);
                     Ui.trimText(ctx, this.font, stack.getHoverName().getString(), ox + 34, y + 7, 110, Theme.TEXT);
                 } catch (Throwable ignored) {
@@ -104,7 +104,7 @@ public class ShopScreen extends Screen {
 
     private String itemName(String id) {
         try {
-            return BuiltInRegistries.ITEM.get(Identifier.parse(id)).getDefaultInstance().getHoverName().getString();
+            return BuiltInRegistries.ITEM.getValue(Identifier.parse(id)).getDefaultInstance().getHoverName().getString();
         } catch (Throwable t) {
             return id;
         }

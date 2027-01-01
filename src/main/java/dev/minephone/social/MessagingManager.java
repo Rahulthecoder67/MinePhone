@@ -114,7 +114,7 @@ public final class MessagingManager {
         for (int i = 0; i < arr.size(); i++) {
             UUID c = UUID.fromString(arr.get(i).getAsString());
             ServerPlayer p = server.getPlayerList().getPlayer(c);
-            String name = p != null ? p.getGameProfile().getName() : (dev.minephone.sim.SimManager.get(c) != null ? dev.minephone.sim.SimManager.get(c).get("name").getAsString() : "Unknown");
+            String name = p != null ? p.getScoreboardName() : (dev.minephone.sim.SimManager.get(c) != null ? dev.minephone.sim.SimManager.get(c).get("name").getAsString() : "Unknown");
             JsonObject o = new JsonObject();
             o.addProperty("uuid", c.toString());
             o.addProperty("name", name);

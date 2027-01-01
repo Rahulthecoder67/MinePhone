@@ -101,7 +101,7 @@ public class MineTubePlayerApp extends App {
         boolean hLike = hit(mx, my, 10, 246, 70, 20);
         boolean hDel = hit(mx, my, 86, 246, 70, 20);
         boolean hRep = hit(mx, my, 162, 246, 78, 20);
-        Ui.button(ctx, tr, "Like " + d.get("likeCount").asInt(), 10, 246, 70, 20, liked ? Theme.PINK : Theme.CARD2, Theme.TEXT, hLike);
+        Ui.button(ctx, tr, "Like " + d.get("likeCount").getAsInt(), 10, 246, 70, 20, liked ? Theme.PINK : Theme.CARD2, Theme.TEXT, hLike);
         Ui.button(ctx, tr, "Delete", 86, 246, 70, 20, Theme.DANGER, Theme.TEXT, hDel);
         Ui.button(ctx, tr, "Report", 162, 246, 78, 20, Theme.WARN, 0xFF111111, hRep);
 

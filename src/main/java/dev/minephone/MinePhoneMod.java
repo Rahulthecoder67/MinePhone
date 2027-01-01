@@ -87,7 +87,7 @@ public class MinePhoneMod implements ModInitializer {
             SimManager.ensureForServerPlayer(sp);
         }
         JsonObject o = new JsonObject();
-        o.addProperty("name", sp.getGameProfile().getName());
+        o.addProperty("name", sp.getScoreboardName());
         Net.sendToPlayer(sp, "open", o);
     }
 

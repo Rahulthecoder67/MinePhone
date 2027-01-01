@@ -55,7 +55,7 @@ public final class MinePhoneCommands {
                                             ServerPlayer p = ctx.getSource().getPlayerOrException();
                                             String to = StringArgumentType.getString(ctx, "player");
                                             long amt = LongArgumentType.getLong(ctx, "amount");
-                                            String err = BankManager.transfer(p.getUUID(), p.getGameProfile().getName(), to, amt);
+                                            String err = BankManager.transfer(p.getUUID(), p.getScoreboardName(), to, amt);
                                             msg(ctx.getSource(), err == null ? "Paid $" + BankManager.format(amt) + " to " + to : err);
                                             sync(p);
                                             return 1;
@@ -130,7 +130,7 @@ public final class MinePhoneCommands {
                 .then(Commands.literal("info")
                         .executes(ctx -> {
                             ServerPlayer p = ctx.getSource().getPlayerOrException();
-                            var sim = SimManager.getOrRegister(p.getUUID(), p.getGameProfile().getName());
+                            var sim = SimManager.getOrRegister(p.getUUID(), p.getScoreboardName());
                             msg(ctx.getSource(), "SIM " + sim.get("simId").getAsString() + " | Player: " + sim.get("name").getAsString() + " | Status: " + sim.get("status").getAsString());
                             return 1;
                         })

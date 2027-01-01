@@ -169,7 +169,7 @@ public class MarketplaceApp extends App {
 
     private static String itemName(String id) {
         try {
-            var item = BuiltInRegistries.ITEM.get(Identifier.parse(id));
+            var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(id));
             return item.getDefaultInstance().getHoverName().getString();
         } catch (Throwable t) {
             return id;
@@ -178,7 +178,7 @@ public class MarketplaceApp extends App {
 
     private void renderItemIcon(GuiGraphicsExtractor ctx, String id, int x, int y) {
         try {
-            ItemStack st = new ItemStack(BuiltInRegistries.ITEM.get(Identifier.parse(id)));
+            ItemStack st = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id)));
             int ix = x;
             int iy = y;
             ctx.pose().pushMatrix();

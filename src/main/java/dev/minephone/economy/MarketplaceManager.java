@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.UUID;
+import net.minecraft.util.Prediction;
 
 /** Server-authoritative player marketplace (Minecraft 26.3 / Mojang mappings). */
 public final class MarketplaceManager {
@@ -42,7 +43,7 @@ public final class MarketplaceManager {
         } catch (Exception e) {
             return "Invalid item";
         }
-        Item item = BuiltInRegistries.ITEM.get(id);
+        Item item = BuiltInRegistries.ITEM.getValue(id);
         if (item == Items.AIR) return "Invalid item";
 
         JsonArray list = listings();
@@ -57,7 +58,7 @@ public final class MarketplaceManager {
         JsonObject l = new JsonObject();
         l.addProperty("id", UUID.randomUUID().toString().substring(0, 13));
         l.addProperty("sellerUuid", sellerId);
-        l.addProperty("sellerName", seller.getGameProfile().getName());
+        l.addProperty("sellerName", seller.getScoreboardName());
         l.addProperty("itemId", itemId);
         l.addProperty("count", count);
         l.addProperty("price", price);
@@ -94,14 +95,13 @@ public final class MarketplaceManager {
         for (int i = 0; i < list.size(); i++) {
             JsonObject l = list.get(i).getAsJsonObject();
             if (l.get("id").getAsString().equals(listingId)) {
-                boolean admin = player.hasPermissions(2);
-                if (!admin && !l.get("sellerUuid").getAsString().equals(player.getStringUUID())) return "Not your listing";
-                Item item = BuiltInRegistries.ITEM.get(Identifier.parse(l.get("itemId").getAsString()));
+                if (!l.get("sellerUuid").getAsString().equals(player.getStringUUID())) return "Not your listing";
+                Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(l.get("itemId").getAsString()));
                 int count = l.get("count").getAsInt();
                 list.remove(i);
                 ItemStack stack = new ItemStack(item, count);
                 if (!player.getInventory().add(stack)) {
-                    player.drop(stack, false);
+                    player.drop(stack, false, Prediction.SERVER_ONLY);
                 }
                 player.getInventory().setChanged();
                 DataStore.markDirty();
@@ -124,7 +124,7 @@ public final class MarketplaceManager {
             if (BankManager.balance(buyer.getUUID()) < price) return "Insufficient balance";
             UUID sellerUuid = UUID.fromString(sellerUuidStr);
             if (BankManager.getAccount(sellerUuid) == null) return "Seller has no bank account";
-            Item item = BuiltInRegistries.ITEM.get(Identifier.parse(l.get("itemId").getAsString()));
+            Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(l.get("itemId").getAsString()));
             if (item == Items.AIR) return "Item unavailable";
             int count = l.get("count").getAsInt();
             ItemStack stack = new ItemStack(item, count);
@@ -132,11 +132,11 @@ public final class MarketplaceManager {
                 return "Insufficient balance";
             }
             list.remove(i);
-            if (!buyer.getInventory().add(stack)) buyer.drop(stack, false);
+            if (!buyer.getInventory().add(stack)) buyer.drop(stack, false, Prediction.SERVER_ONLY);
             buyer.getInventory().setChanged();
             long tax = Math.round(price * Math.max(0.0, ModConfig.INSTANCE.marketTaxPercent) / 100.0);
             long payout = Math.max(0L, price - tax);
-            BankManager.credit(sellerUuid, payout, "MARKET_SELL", "Sold " + item.getDefaultInstance().getHoverName().getString() + " x" + count + " to " + buyer.getGameProfile().getName(), buyer.getGameProfile().getName());
+            BankManager.credit(sellerUuid, payout, "MARKET_SELL", "Sold " + item.getDefaultInstance().getHoverName().getString() + " x" + count + " to " + buyer.getScoreboardName(), buyer.getScoreboardName());
             NotifyManager.push(sellerUuid, "market", "Marketplace", "Sold " + item.getDefaultInstance().getHoverName().getString() + " x" + count + " for $" + payout);
             NotifyManager.push(buyer.getUUID(), "market", "Marketplace", "Bought " + item.getDefaultInstance().getHoverName().getString() + " x" + count + " for $" + price);
 
@@ -149,7 +149,7 @@ public final class MarketplaceManager {
             h.addProperty("sellerUuid", sellerUuidStr);
             h.addProperty("sellerName", l.get("sellerName").getAsString());
             h.addProperty("buyerUuid", buyer.getStringUUID());
-            h.addProperty("buyerName", buyer.getGameProfile().getName());
+            h.addProperty("buyerName", buyer.getScoreboardName());
             history().add(h);
             DataStore.markDirty();
             return null;

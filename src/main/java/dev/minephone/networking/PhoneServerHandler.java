@@ -30,6 +30,7 @@ import java.util.Base64;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.util.Prediction;
 
 public final class PhoneServerHandler {
     private static final int CHUNK = 20000;
@@ -95,7 +96,7 @@ public final class PhoneServerHandler {
             return;
         }
         UUID uuid = player.getUUID();
-        String name = player.getGameProfile().getName();
+        String name = player.getScoreboardName();
         switch (action) {
             case "hello" -> {
                 if (ModConfig.INSTANCE.autoRegisterSimOnJoin) SimManager.ensureForServerPlayer(player);
@@ -440,10 +441,10 @@ public final class PhoneServerHandler {
                 String q = d.has("query") ? d.get("query").getAsString().toLowerCase() : "";
                 JsonArray out = new JsonArray();
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                    if (!q.isEmpty() && !p.getGameProfile().getName().toLowerCase().contains(q)) continue;
+                    if (!q.isEmpty() && !p.getScoreboardName().toLowerCase().contains(q)) continue;
                     JsonObject o = new JsonObject();
                     o.addProperty("uuid", p.getStringUUID());
-                    o.addProperty("name", p.getGameProfile().getName());
+                    o.addProperty("name", p.getScoreboardName());
                     out.add(o);
                 }
                 JsonObject o = new JsonObject();
@@ -496,7 +497,7 @@ public final class PhoneServerHandler {
             if (BankManager.getAccount(player.getUUID()) == null) { toast(player, "Open a DRX Money account first"); return; }
             ItemStack stack = new ItemStack(Items.EMERALD, emeralds);
             if (!BankManager.debit(player.getUUID(), amount, "WITHDRAW", "Withdrew " + emeralds + " emerald(s)", "Cash")) { toast(player, "Insufficient balance"); return; }
-            if (!player.getInventory().add(stack)) player.drop(stack, false);
+            if (!player.getInventory().add(stack)) player.drop(stack, false, Prediction.SERVER_ONLY);
             player.getInventory().setChanged();
             toast(player, "Withdrew $" + amount + " as emeralds");
         }
@@ -509,7 +510,7 @@ public final class PhoneServerHandler {
             if (p.getUUID().equals(player.getUUID())) continue;
             JsonObject o = new JsonObject();
             o.addProperty("uuid", p.getStringUUID());
-            o.addProperty("name", p.getGameProfile().getName());
+            o.addProperty("name", p.getScoreboardName());
             arr.add(o);
         }
         JsonObject out = new JsonObject();
@@ -576,7 +577,7 @@ public final class PhoneServerHandler {
         Upload up = UPLOADS.remove(player.getUUID());
         if (up == null) return;
         UUID uuid = player.getUUID();
-        String name = player.getGameProfile().getName();
+        String name = player.getScoreboardName();
         try {
             if (up.kind.equals("photo")) {
                 byte[] bytes = Base64.getDecoder().decode(up.data.toString());

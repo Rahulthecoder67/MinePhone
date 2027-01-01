@@ -15,7 +15,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.Base64;
 
@@ -26,7 +25,7 @@ public class MinePhoneClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.minephone.open", GLFW.GLFW_KEY_P, KeyMapping.Category.MULTIPLAYER));
+                "key.minephone.open", 'P', KeyMapping.Category.MULTIPLAYER));
         LiveCamera.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (openKey.consumeClick() && client.player != null && client.gui.screen() == null) {
@@ -34,7 +33,7 @@ public class MinePhoneClient implements ClientModInitializer {
                 send("hello", new JsonObject());
             }
             if (client.player != null && (ClientState.playerName == null || ClientState.playerName.equals("Player"))) {
-                ClientState.playerName = client.player.getGameProfile().getName();
+                ClientState.playerName = client.player.getScoreboardName();
             }
             if (ClientState.openShopProfession != null && client.gui.screen() == null) {
                 String prof = ClientState.openShopProfession;

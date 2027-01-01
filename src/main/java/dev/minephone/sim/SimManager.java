@@ -112,12 +112,12 @@ public final class SimManager {
     }
 
     public static JsonObject ensureForServerPlayer(ServerPlayer player) {
-        return getOrRegister(player.getUUID(), player.getGameProfile().getName());
+        return getOrRegister(player.getUUID(), player.getScoreboardName());
     }
 
     public static String resolveName(MinecraftServer server, UUID uuid) {
         ServerPlayer p = server.getPlayerList().getPlayer(uuid);
-        if (p != null) return p.getGameProfile().getName();
+        if (p != null) return p.getScoreboardName();
         JsonObject sim = get(uuid);
         if (sim != null && sim.has("name")) return sim.get("name").getAsString();
         return null;
