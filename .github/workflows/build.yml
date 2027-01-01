@@ -11,21 +11,20 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    env:
+      GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g"
     steps:
       - uses: actions/checkout@v4
 
       - name: Unpack project zip (uploaded to repo root or /zips)
         run: |
           set -e
-          found=0
           for z in *.zip zips/*.zip; do
             if [ -f "$z" ]; then
               echo "Unpacking $z"
               unzip -o -q "$z" -d .
-              found=1
             fi
           done
-          echo "zip_found=$found"
           ls -la
 
       - name: Check sources exist
@@ -35,10 +34,15 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "No sources yet - upload MinePhone-26.3-project.zip to the repo root."
+            echo "No sources yet"
           fi
 
-      - name: Commit unpacked sources
+      - name: Apply 26.3 API fixes
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          if [ -f .pack/fix.py ]; then python3 .pack/fix.py .; fi
+
+      - name: Commit patched sources
         if: steps.check.outputs.ready == 'true'
         continue-on-error: true
         run: |
@@ -46,7 +50,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A
-            git commit -m "chore: unpack MinePhone 26.3 sources"
+            git commit -m "chore: unpack and patch MinePhone 26.3 sources"
             git push || true
           fi
 
@@ -65,7 +69,18 @@ jobs:
 
       - name: Build with Gradle
         if: steps.check.outputs.ready == 'true'
-        run: gradle build --no-daemon --stacktrace
+        run: |
+          set +e
+          gradle compileJava --no-daemon --console=plain > compile.log 2>&1
+          code=$?
+          echo "=== compile errors ==="
+          grep -E "error:|warning:" compile.log | head -80 || true
+          echo "=== end ==="
+          if [ $code -ne 0 ]; then
+            tail -40 compile.log
+            exit $code
+          fi
+          gradle build --no-daemon --console=plain --stacktrace
 
       - name: Upload build artifact
         if: steps.check.outputs.ready == 'true'
