@@ -1,0 +1,55 @@
+name: Port v1.1 sources to 26.1.2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  port:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout 26.1.2
+        uses: actions/checkout@v4
+        with:
+          ref: 26.1.2
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Copy v1.1 files from main
+        run: |
+          set -e
+          git fetch origin main
+          git checkout origin/main -- \
+            src/main/java/dev/minephone/client/gui/App.java \
+            src/main/java/dev/minephone/client/gui/ImageCache.java \
+            src/main/java/dev/minephone/client/gui/AppSearchApp.java \
+            src/main/java/dev/minephone/client/gui/CameraApp.java \
+            src/main/java/dev/minephone/client/gui/HomeApp.java \
+            src/main/java/dev/minephone/client/gui/PhoneScreen.java \
+            src/main/java/dev/minephone/client/gui/PhotoViewApp.java \
+            src/main/java/dev/minephone/client/gui/GpsApp.java \
+            src/main/java/dev/minephone/client/camera/LiveCamera.java \
+            src/main/java/dev/minephone/mixin/AbstractClientPlayerMixin.java \
+            src/main/resources/minephone.client.mixins.json \
+            .pack/make_assets.py \
+            src/main/resources/assets/minephone/models/item/phone.json \
+            src/main/resources/assets/minephone/models/item/egg_miner.json \
+            src/main/resources/assets/minephone/models/item/egg_builder.json \
+            src/main/resources/assets/minephone/models/item/egg_farmer.json \
+            src/main/resources/assets/minephone/models/item/egg_blacksmith.json
+          echo "--- copied files ---"
+          git status --short
+
+      - name: Commit and push
+        run: |
+          git config user.name "minephone-bot"
+          git config user.email "minephone-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "26.1.2 v1.1: port client sources and assets from main"
+            git push origin HEAD:26.1.2
+          fi
