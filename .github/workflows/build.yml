@@ -1,8 +1,8 @@
-name: Build MinePhone 26.3
+name: Build MinePhone 26.1.2
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ '26.1.2' ]
   workflow_dispatch:
 
 permissions:
@@ -16,86 +16,48 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unpack project zip (uploaded to repo root or /zips)
-        run: |
-          set -e
-          for z in *.zip zips/*.zip; do
-            if [ -f "$z" ]; then
-              echo "Unpacking $z"
-              unzip -o -q "$z" -d .
-            fi
-          done
-          ls -la
-
-      - name: Check sources exist
-        id: check
-        run: |
-          if [ -f build.gradle ] && [ -f settings.gradle ] && [ -f src/main/java/dev/minephone/MinePhoneMod.java ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "No sources yet"
-          fi
-
-      - name: Apply 26.3 API fixes
-        if: steps.check.outputs.ready == 'true'
+      - name: Apply API fixes (idempotent)
         run: |
           if [ -f .pack/fix.py ]; then python3 .pack/fix.py .; fi
 
-      - name: Commit patched sources
-        if: steps.check.outputs.ready == 'true'
-        continue-on-error: true
-        run: |
-          if git status --porcelain | grep -q .; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            git commit -m "chore: unpack and patch MinePhone 26.3 sources"
-            git push || true
-          fi
-
       - name: Set up JDK 25
-        if: steps.check.outputs.ready == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 25
 
       - name: Setup Gradle
-        if: steps.check.outputs.ready == 'true'
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.9.4
 
       - name: Build with Gradle
-        if: steps.check.outputs.ready == 'true'
         run: |
           set +e
           gradle compileJava --no-daemon --console=plain > compile.log 2>&1
           code=$?
           echo "=== compile errors ==="
-          grep -E "error:|warning:" compile.log | head -80 || true
+          grep -E "error:" compile.log | head -80 || true
           echo "=== end ==="
           if [ $code -ne 0 ]; then
-            tail -40 compile.log
+            tail -60 compile.log
             exit $code
           fi
           gradle build --no-daemon --console=plain --stacktrace
 
       - name: Upload build artifact
-        if: steps.check.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: minephone-26.3-jar
+          name: minephone-26.1.2-jar
           path: build/libs/*.jar
 
       - name: Publish JAR to GitHub Release
-        if: success() && steps.check.outputs.ready == 'true'
+        if: success()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.0.0"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "MinePhone 26.3 v1.0.0" --notes "Automated build of MinePhone for Minecraft 26.3 (Fabric)"
+          TAG="v1.0.0-26.1.2"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "MinePhone 26.1.2 v1.0.0" --notes "Automated build of MinePhone for Minecraft 26.1.2 (Fabric Loader 0.19.5, Fabric API 0.155.5+26.1.2)"
           for f in build/libs/*.jar; do
             case "$f" in *-sources.jar) continue;; esac
             echo "Uploading $f"
