@@ -3,12 +3,13 @@
   "id": "minephone",
   "version": "${version}",
   "name": "MinePhone",
-  "description": "Android-style in-game smartphone ecosystem for Minecraft 26.1.2: SIM, DRX Money bank, marketplace, economy villagers, camera & gallery, MineGram, MineTube, messaging, calls and Flappy Bird.",
+  "description": "Android-style in-game smartphone ecosystem for Minecraft 26.1.2: SIM, DRX Money bank, marketplace, economy villagers, camera & gallery, MineGram, MineTube, messaging, calls, GPS and Flappy Bird.",
   "authors": [
     "MinePhone"
   ],
   "contact": {},
   "license": "MIT",
+  "icon": "assets/minephone/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [
@@ -18,6 +19,12 @@
       "dev.minephone.client.MinePhoneClient"
     ]
   },
+  "mixins": [
+    {
+      "config": "minephone.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=0.19.5",
     "minecraft": "~26.1.2",
