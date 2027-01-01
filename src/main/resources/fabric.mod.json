@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "minephone",
+  "version": "${version}",
+  "name": "MinePhone",
+  "description": "Android-style in-game smartphone ecosystem for Minecraft 26.3: SIM, DRX Money bank, marketplace, economy villagers, camera & gallery, MineGram, MineTube, messaging, calls and Flappy Bird.",
+  "authors": [
+    "MinePhone"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.minephone.MinePhoneMod"
+    ],
+    "client": [
+      "dev.minephone.client.MinePhoneClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": ">=0.165.2+26.3"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "item.minephone.phone": "MinePhone",
+  "item.minephone.egg_miner": "DRX Miner (Villager Spawn Egg)",
+  "item.minephone.egg_builder": "DRX Builder (Villager Spawn Egg)",
+  "item.minephone.egg_farmer": "DRX Farmer (Villager Spawn Egg)",
+  "item.minephone.egg_blacksmith": "DRX Blacksmith (Villager Spawn Egg)",
+  "key.minephone.open": "Open MinePhone",
+  "category.minephone": "MinePhone",
+  "entity.minephone.drx_miner": "DRX Miner",
+  "entity.minephone.drx_builder": "DRX Builder",
+  "entity.minephone.drx_farmer": "DRX Farmer",
+  "entity.minephone.drx_blacksmith": "DRX Blacksmith"
+}
