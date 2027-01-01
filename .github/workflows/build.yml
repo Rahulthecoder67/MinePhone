@@ -13,60 +13,76 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack source pack
+
+      - name: Unpack project zip (uploaded to repo root or /zips)
         run: |
           set -e
-          if [ -f .pack/unpack.py ] && ls .pack/data/part_*.txt >/dev/null 2>&1; then
-            python3 .pack/unpack.py .
-          fi
+          found=0
+          for z in *.zip zips/*.zip; do
+            if [ -f "$z" ]; then
+              echo "Unpacking $z"
+              unzip -o -q "$z" -d .
+              found=1
+            fi
+          done
+          echo "zip_found=$found"
           ls -la
+
+      - name: Check sources exist
+        id: check
+        run: |
+          if [ -f build.gradle ] && [ -f settings.gradle ] && [ -f src/main/java/dev/minephone/MinePhoneMod.java ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "No sources yet - upload MinePhone-26.3-project.zip to the repo root."
+          fi
+
       - name: Commit unpacked sources
+        if: steps.check.outputs.ready == 'true'
         continue-on-error: true
         run: |
           if git status --porcelain | grep -q .; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A
-            git commit -m "chore: unpack MinePhone sources"
+            git commit -m "chore: unpack MinePhone 26.3 sources"
             git push || true
           fi
-      - name: Check sources exist
-        id: check
-        run: |
-          if [ -f build.gradle ] && [ -f settings.gradle ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "Pack incomplete: build.gradle missing"
-          fi
+
       - name: Set up JDK 25
         if: steps.check.outputs.ready == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 25
+
       - name: Setup Gradle
         if: steps.check.outputs.ready == 'true'
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.9.4
+
       - name: Build with Gradle
         if: steps.check.outputs.ready == 'true'
         run: gradle build --no-daemon --stacktrace
-      - name: Upload artifact
+
+      - name: Upload build artifact
         if: steps.check.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: minephone-26.3-jar
           path: build/libs/*.jar
-      - name: Publish JAR to release
+
+      - name: Publish JAR to GitHub Release
         if: success() && steps.check.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v1.0.0"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "MinePhone 26.3 v1.0.0" --notes "Automated build of MinePhone for Minecraft 26.3"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "MinePhone 26.3 v1.0.0" --notes "Automated build of MinePhone for Minecraft 26.3 (Fabric)"
           for f in build/libs/*.jar; do
             case "$f" in *-sources.jar) continue;; esac
+            echo "Uploading $f"
             gh release upload "$TAG" "$f" --clobber
           done
