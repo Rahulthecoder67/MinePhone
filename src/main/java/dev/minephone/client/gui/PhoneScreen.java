@@ -3,6 +3,7 @@ package dev.minephone.client.gui;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.minephone.client.ClientState;
 import dev.minephone.client.audio.SoundSynth;
+import dev.minephone.client.camera.LiveCamera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -156,7 +157,14 @@ public class PhoneScreen extends Screen {
 
     private void renderCameraFrame(GuiGraphicsExtractor ctx, Font font, double lmx, double lmy, long now) {
         int vx = VIEW_X, vy = VIEW_Y, vw = VIEW_W, vh = VIEW_H;
-        // Opaque chrome around the viewfinder; the viewfinder rectangle is left untouched so the live world shows through.
+        // Tell the capture code exactly where the viewfinder is (as fractions of the GUI size),
+        // so the saved photo matches what the player sees through the cutout.
+        if (this.width > 0 && this.height > 0) {
+            double ox = originX(), oy = originY();
+            LiveCamera.setViewfinder((ox + vx * scale) / this.width, (oy + vy * scale) / this.height,
+                    (vw * scale) / this.width, (vh * scale) / this.height);
+        }
+        // Opaque chrome around the viewfinder; the viewfinder rectangle is left untouched so the world shows through.
         ctx.fill(0, 0, PHONE_W, vy, Theme.BG);
         ctx.fill(0, vy, vx, vy + vh, Theme.BG);
         ctx.fill(vx + vw, vy, PHONE_W, vy + vh, Theme.BG);
@@ -200,6 +208,22 @@ public class PhoneScreen extends Screen {
         }
         if (current != null && current.mouseClicked(lmx, lmy, button)) return true;
         return true;
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        double lmx = toLocalX(event.x());
+        double lmy = toLocalY(event.y());
+        if (current != null && current.mouseDragged(lmx, lmy, dragX / scale, dragY / scale)) return true;
+        return super.mouseDragged(event, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        double lmx = toLocalX(event.x());
+        double lmy = toLocalY(event.y());
+        if (current != null && current.mouseReleased(lmx, lmy, event.buttonInfo().button())) return true;
+        return super.mouseReleased(event);
     }
 
     @Override
