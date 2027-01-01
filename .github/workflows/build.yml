@@ -1,0 +1,65 @@
+name: Build MinePhone 26.3
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack project zip if present
+        run: |
+          set -e
+          found=0
+          for z in *.zip; do
+            if [ -f "$z" ]; then
+              echo "unpacking $z"
+              unzip -o -q "$z" -d .
+              rm -f "$z"
+              found=1
+            fi
+          done
+          echo "unpacked=$found"
+          ls -la
+      - name: Commit extracted sources
+        continue-on-error: true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "nothing to commit" && exit 0
+          git commit -m "chore: extract MinePhone sources"
+          git push || echo "push skipped"
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.9.4
+      - name: Build with Gradle
+        run: gradle build --no-daemon --stacktrace
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: minephone-26.3-jar
+          path: build/libs/*.jar
+      - name: Publish JAR to release
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.0"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "MinePhone 26.3 v1.0.0" --notes "Automated build of MinePhone for Minecraft 26.3"
+          for f in build/libs/*.jar; do
+            case "$f" in *-sources.jar) continue;; esac
+            gh release upload "$TAG" "$f" --clobber
+          done
