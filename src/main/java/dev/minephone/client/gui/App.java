@@ -29,6 +29,14 @@ public abstract class App {
         return false;
     }
 
+    public boolean mouseDragged(double mx, double my, double dx, double dy) {
+        return false;
+    }
+
+    public boolean mouseReleased(double mx, double my, int button) {
+        return false;
+    }
+
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         return false;
     }
