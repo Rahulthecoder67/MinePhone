@@ -16,17 +16,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Unpack project zip (uploaded to repo root or /zips)
-        run: |
-          set -e
-          for z in *.zip zips/*.zip; do
-            if [ -f "$z" ]; then
-              echo "Unpacking $z (keeping current README.md and sources)"
-              unzip -o -q "$z" -d . -x README.md 'src/*' .pack/make_assets.py .pack/fix.py
-            fi
-          done
-          ls -la
-
       - name: Check sources exist
         id: check
         run: |
@@ -75,6 +64,10 @@ jobs:
           fi
           gradle build --no-daemon --console=plain --stacktrace
 
+      - name: List built JARs
+        if: steps.check.outputs.ready == 'true'
+        run: ls -la build/libs/
+
       - name: Upload build artifact
         if: steps.check.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
@@ -87,8 +80,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.1.0"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "MinePhone 26.3 v1.1.0" --notes "MinePhone 26.3 v1.1.0: phone texture fix, camera zoom + 360-degree look, zoomable photos, GPS app"
+          VERSION=$(grep -E '^mod_version=' gradle.properties | cut -d= -f2 | tr -d '\r')
+          TAG="v${VERSION}"
+          echo "Publishing version $VERSION as $TAG"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "MinePhone 26.3 v${VERSION}" --notes "MinePhone 26.3 v${VERSION}: phone texture fix, camera zoom + 360-degree look, zoomable photos, GPS app"
           for f in build/libs/*.jar; do
             case "$f" in *-sources.jar) continue;; esac
             echo "Uploading $f"
