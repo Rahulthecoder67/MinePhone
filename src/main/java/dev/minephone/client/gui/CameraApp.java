@@ -136,7 +136,7 @@ public class CameraApp extends App {
         if (hit(mx, my, 160, 304, 32, 18)) { LiveCamera.zoomOut(); SoundSynth.click(); status = "Zoom " + LiveCamera.getZoomPercent() + "%"; return true; }
         if (hit(mx, my, 196, 304, 44, 18)) { LiveCamera.zoomIn(); SoundSynth.click(); status = "Zoom " + LiveCamera.getZoomPercent() + "%"; return true; }
         if (hit(mx, my, 10, 432, 110, 22)) { SoundSynth.click(); phone.push(new GalleryApp()); return true; }
-        if (hit(mx, my, 130, 432, 110, 22)) { SoundSynth.click(); phone.push(new PhotoViewApp(GalleryApp.lastPhotoId(), 0, "You")); return true; }
+        if (hit(mx, my, 130, 432, 110, 22)) { SoundSynth.click(); phone.push(new SendPhotoApp()); return true; }
         if (hit(mx, my, VX, VY, VW, VH)) {
             dragging = true;
             lastDragX = mx;
