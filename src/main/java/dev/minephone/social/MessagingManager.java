@@ -108,7 +108,7 @@ public final class MessagingManager {
         return out;
     }
 
-    public static JsonObject contactList(MinecraftServer server, UUID owner) {
+    public static JsonArray contactList(MinecraftServer server, UUID owner) {
         JsonArray out = new JsonArray();
         JsonArray arr = DataStore.arr(contacts(), owner.toString());
         for (int i = 0; i < arr.size(); i++) {

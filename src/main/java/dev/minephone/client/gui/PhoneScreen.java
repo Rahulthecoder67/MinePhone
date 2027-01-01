@@ -220,7 +220,7 @@ public class PhoneScreen extends Screen {
             onClose();
             return true;
         }
-        if (current != null && current.keyPressed(keyCode, event.scancode(), event.modifiers())) return true;
+        if (current != null && current.keyPressed(keyCode, 0, 0)) return true;
         if (keyCode == InputConstants.KEY_BACKSPACE) {
             back();
             return true;

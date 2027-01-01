@@ -32,7 +32,7 @@ public class EconomyVillagerEntity extends Villager {
     }
 
     @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!this.level().isClientSide() && player instanceof ServerPlayer sp) {
             JsonObject o = new JsonObject();
             o.addProperty("profession", profession.name());
