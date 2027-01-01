@@ -15,6 +15,36 @@ jobs:
       GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx3g"
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync shared v1.1 client files from main
+        run: |
+          set -e
+          git fetch origin main
+          for f in \
+            src/main/java/dev/minephone/client/gui/App.java \
+            src/main/java/dev/minephone/client/gui/ImageCache.java \
+            src/main/java/dev/minephone/client/gui/AppSearchApp.java \
+            src/main/java/dev/minephone/client/gui/CameraApp.java \
+            src/main/java/dev/minephone/client/gui/HomeApp.java \
+            src/main/java/dev/minephone/client/gui/PhoneScreen.java \
+            src/main/java/dev/minephone/client/gui/PhotoViewApp.java \
+            src/main/java/dev/minephone/client/gui/GpsApp.java \
+            src/main/java/dev/minephone/client/camera/LiveCamera.java \
+            .pack/make_assets.py \
+            src/main/resources/assets/minephone/models/item/phone.json \
+            src/main/resources/assets/minephone/models/item/egg_miner.json \
+            src/main/resources/assets/minephone/models/item/egg_builder.json \
+            src/main/resources/assets/minephone/models/item/egg_farmer.json \
+            src/main/resources/assets/minephone/models/item/egg_blacksmith.json
+          do
+            git checkout origin/main -- "$f"
+          done
+
+      - name: Generate textures (phone item, spawn eggs, icon)
+        run: |
+          if [ -f .pack/make_assets.py ]; then python3 .pack/make_assets.py .; fi
 
       - name: Apply API fixes (idempotent)
         run: |
@@ -56,8 +86,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="v1.0.0-26.1.2"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "MinePhone 26.1.2 v1.0.0" --notes "Automated build of MinePhone for Minecraft 26.1.2 (Fabric Loader 0.19.5, Fabric API 0.155.5+26.1.2)"
+          VERSION=$(grep -E '^mod_version=' gradle.properties | cut -d= -f2 | tr -d '\r')
+          TAG="v${VERSION}"
+          echo "Publishing version $VERSION as $TAG"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "MinePhone 26.1.2 v${VERSION}" --notes "MinePhone 26.1.2 v${VERSION}: phone texture fix, camera zoom + 360-degree look, zoomable photos, GPS app (Fabric Loader 0.19.5, Fabric API 0.155.5+26.1.2)"
           for f in build/libs/*.jar; do
             case "$f" in *-sources.jar) continue;; esac
             echo "Uploading $f"
