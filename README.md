@@ -9,7 +9,7 @@ MineTube, contacts/messages/calls, GPS and Flappy Bird. Built with **Java 25** a
 | File | Minecraft | Fabric Loader | Fabric API (required) | MinePhone JAR |
 |---|---|---|---|---|
 | **26.3 build** | 26.3 | 0.20.1 | [0.170.0+26.3](https://cdn.modrinth.com/data/P7dR8mSH/versions/uim1dISX/fabric-api-0.170.0%2B26.3.jar) · [Modrinth](https://modrinth.com/mod/fabric-api/version/0.170.0+26.3) | [minephone-1.1.0.jar](https://github.com/Rahulthecoder67/MinePhone/releases/download/v1.1.0/minephone-1.1.0.jar) |
-| **26.1.2 build** | 26.1.2 | 0.19.5 | [0.155.5+26.1.2](https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar) · [Modrinth](https://modrinth.com/mod/fabric-api/version/0.155.5+26.1.2) | [minephone-1.1.0+26.1.2.jar](https://github.com/Rahulthecoder67/MinePhone/releases/download/v1.1.0-26.1.2/minephone-1.1.0%2B26.1.2.jar) |
+| **26.1.2 build** | 26.1.2 | 0.19.5 | [0.155.5+26.1.2](https://cdn.modrinth.com/data/P7dR8mSH/versions/eWibLX0f/fabric-api-0.155.5%2B26.1.2.jar) · [Modrinth](https://modrinth.com/mod/fabric-api/version/0.155.5+26.1.2) | [minephone-1.1.0+26.1.2.jar](https://github.com/Rahulthecoder67/MinePhone/releases/download/v1.1.0%2B26.1.2/minephone-1.1.0%2B26.1.2.jar) |
 
 - **Fabric Loader installer:** https://fabricmc.net/use/installer/ (pick Minecraft 26.3 + Loader 0.20.1, or 26.1.2 + Loader 0.19.5)
 - **Releases page:** https://github.com/Rahulthecoder67/MinePhone/releases
