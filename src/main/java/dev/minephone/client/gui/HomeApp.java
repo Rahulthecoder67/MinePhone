@@ -36,8 +36,6 @@ public class HomeApp extends App {
         }
     }
 
-    private int selected = -1;
-
     public HomeApp() {
     }
 
@@ -48,11 +46,9 @@ public class HomeApp extends App {
 
     @Override
     public void render(GuiGraphicsExtractor ctx, Font tr, long now, double mx, double my, float anim) {
-        // Wallpaper gradient (banded, cheap on mobile)
         for (int y = Ui.TOP; y < Ui.CONTENT_BOTTOM; y++) {
             float t = (y - Ui.TOP) / (float) (Ui.CONTENT_BOTTOM - Ui.TOP);
-            int c = Ui.lerp(0xFF0B1F3A, 0xFF131A2A, t);
-            Ui.rect(ctx, 0, y, Ui.W, 1, c);
+            Ui.rect(ctx, 0, y, Ui.W, 1, Ui.lerp(0xFF0B1F3A, 0xFF131A2A, t));
         }
         int glow = (int) (60 + 20 * Math.sin(now / 1500.0));
         for (int r = 30; r > 0; r -= 3) {
@@ -67,32 +63,31 @@ public class HomeApp extends App {
         Ui.center(ctx, tr, dateStr, Ui.W / 2, 68, Theme.MUTED);
 
         if (ClientState.unread > 0) {
-            Ui.card(ctx, 14, 84, Ui.W - 28, 22, Theme.CARD, false);
-            Ui.rect(ctx, 14, 84, 3, 22, Theme.ACCENT2);
+            Ui.card(ctx, 14, 82, Ui.W - 28, 20, Theme.CARD, false);
+            Ui.rect(ctx, 14, 82, 3, 20, Theme.ACCENT2);
             String last = ClientState.unread + " new notification" + (ClientState.unread > 1 ? "s" : "");
             if (ClientState.notifs != null && ClientState.notifs.size() > 0) {
                 JsonObject n = ClientState.notifs.get(0).getAsJsonObject();
                 last = n.has("title") ? n.get("title").getAsString() + ": " + n.get("text").getAsString() : last;
             }
-            Ui.trimText(ctx, tr, last, 24, 91, Ui.W - 46, Theme.TEXT);
+            Ui.trimText(ctx, tr, last, 24, 88, Ui.W - 46, Theme.TEXT);
         }
 
-        Ui.card(ctx, 24, 110, Ui.W - 48, 16, Theme.alpha(Theme.CARD, 0xD0), false);
-        Ui.text(ctx, tr, "Search apps...", 36, 114, Theme.MUTED);
+        Ui.card(ctx, 24, 106, Ui.W - 48, 16, Theme.alpha(Theme.CARD, 0xD0), false);
+        Ui.text(ctx, tr, "Search apps...", 36, 110, Theme.MUTED);
 
-        // App grid 4 columns x 4 rows (13 apps)
         int cols = 4;
         int cellW = 50;
         int startX = (Ui.W - cols * cellW) / 2 + 5;
-        int startY = 132;
-        int cellH = 58;
+        int startY = 128;
+        int cellH = 62;
         for (int i = 0; i < APPS.length; i++) {
             int col = i % cols;
             int row = i / cols;
             int bx = startX + col * cellW;
             int by = startY + row * cellH;
             AppDef a = APPS[i];
-            boolean hover = hit(mx, my, bx, by, cellW, 50);
+            boolean hover = hit(mx, my, bx, by, cellW, 54);
             int size = hover ? 34 : 32;
             int ix = bx + (44 - size) / 2;
             int iy = by + (34 - size) / 2;
@@ -103,7 +98,6 @@ public class HomeApp extends App {
             Ui.center(ctx, tr, a.label, bx + 22, by + 37, Theme.TEXT);
         }
 
-        // Dock with quick apps
         int dockY = Ui.CONTENT_BOTTOM - 36;
         Ui.card(ctx, 14, dockY, Ui.W - 28, 32, Theme.alpha(Theme.CARD, 0xB0), false);
         int[] dockColors = {0xFFFF7043, 0xFFD81B60, 0xFFE53935, 0xFF1E88E5};
@@ -146,7 +140,7 @@ public class HomeApp extends App {
             }
             case 6 -> {
                 Ui.rect(ctx, cx - 6, cy - 6, 5, 12, 0xFFFFFFFF);
-                Ui.rect(ctx, cx + 1, cy - 6, 5, 12, 0xFFFFFFF);
+                Ui.rect(ctx, cx + 1, cy - 6, 5, 12, 0xFFFFFFFF);
                 Ui.rect(ctx, cx - 1, cy - 4, 2, 8, 0xFFFFFFFF);
             }
             case 7 -> {
@@ -209,14 +203,14 @@ public class HomeApp extends App {
         int cols = 4;
         int cellW = 50;
         int startX = (Ui.W - cols * cellW) / 2 + 5;
-        int startY = 132;
-        int cellH = 58;
+        int startY = 128;
+        int cellH = 62;
         for (int i = 0; i < APPS.length; i++) {
             int col = i % cols;
             int row = i / cols;
             int bx = startX + col * cellW;
             int by = startY + row * cellH;
-            if (hit(mx, my, bx, by, cellW, 50)) {
+            if (hit(mx, my, bx, by, cellW, 54)) {
                 launch(i);
                 return true;
             }
@@ -230,11 +224,11 @@ public class HomeApp extends App {
                 return true;
             }
         }
-        if (ClientState.unread > 0 && hit(mx, my, 14, 84, Ui.W - 28, 22)) {
+        if (ClientState.unread > 0 && hit(mx, my, 14, 82, Ui.W - 28, 20)) {
             phone.push(new NotificationsApp());
             return true;
         }
-        if (hit(mx, my, 24, 110, Ui.W - 48, 16)) {
+        if (hit(mx, my, 24, 106, Ui.W - 48, 16)) {
             phone.push(new AppSearchApp());
             return true;
         }
