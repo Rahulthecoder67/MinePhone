@@ -64,26 +64,33 @@ jobs:
 
       - name: Probe API
         run: |
-          echo "=== candidate named jars ==="
-          find . -name "*.jar" -path "*loom*" 2>/dev/null | head -40
-          find "$HOME/.gradle" -name "*.jar" 2>/dev/null | grep -iE "minecraft.*(named|mapped)|named.*minecraft" | head -40
-          J=$(find . "$HOME/.gradle" -name "*minecraft*mapped*.jar" -o -name "*minecraft*named*.jar" 2>/dev/null | grep -v sources | head -1)
-          echo "JAR=$J"
-          if [ -n "$J" ]; then
-            echo "=== AbstractClientPlayer FOV methods ==="
-            javap -cp "$J" net.minecraft.client.player.AbstractClientPlayer 2>&1 | grep -iE "fov|FieldOfView|getYRot|setYRot|setXRot|setYHeadRot" || true
-            echo "=== Player FOV methods ==="
-            javap -cp "$J" net.minecraft.world.entity.player.Player 2>&1 | grep -iE "fov|FieldOfView" || true
-            echo "=== LivingEntity FOV methods ==="
-            javap -cp "$J" net.minecraft.world.entity.LivingEntity 2>&1 | grep -iE "fov|FieldOfView" || true
-            echo "=== Options fov ==="
-            javap -cp "$J" net.minecraft.client.Options 2>&1 | grep -iE "fov" || true
-            echo "=== GameRenderer fov ==="
-            javap -cp "$J" net.minecraft.client.renderer.GameRenderer 2>&1 | grep -iE "fov|FieldOfView" || true
-            echo "=== Level clock ==="
-            javap -cp "$J" net.minecraft.world.level.Level 2>&1 | grep -iE "ClockTime|DayTime|getGameTime" || true
-            echo "=== Screenshot ==="
-            javap -cp "$J" net.minecraft.client.Screenshot 2>&1 | head -30 || true
-          else
-            echo "NO NAMED JAR FOUND"
+          J=$(find . -name "minecraft-merged-*.jar" | grep -v sources | head -1)
+          echo "MCJAR=$J"
+          echo "=== AbstractClientPlayer FOV/rotate methods ==="
+          javap -cp "$J" net.minecraft.client.player.AbstractClientPlayer 2>&1 | grep -iE "fov|FieldOfView|getYRot|setYRot|getXRot|setXRot|setYHeadRot" || true
+          echo "=== Player FOV methods ==="
+          javap -cp "$J" net.minecraft.world.entity.player.Player 2>&1 | grep -iE "fov|FieldOfView" || true
+          echo "=== LivingEntity FOV methods ==="
+          javap -cp "$J" net.minecraft.world.entity.LivingEntity 2>&1 | grep -iE "fov|FieldOfView" || true
+          echo "=== GameRenderer fov ==="
+          javap -cp "$J" net.minecraft.client.renderer.GameRenderer 2>&1 | grep -iE "fov|FieldOfView|RenderTarget|mainRenderTarget|getMainRenderTarget" || true
+          echo "=== Level clock ==="
+          javap -cp "$J" net.minecraft.world.level.Level 2>&1 | grep -iE "ClockTime|DayTime|GameTime" || true
+          echo "=== Screenshot ==="
+          javap -cp "$J" net.minecraft.client.Screenshot 2>&1 | head -30 || true
+          echo "=== ImageCache CP ==="
+          javap -cp "$J" net.minecraft.client.renderer.texture.DynamicTexture 2>&1 | head -25 || true
+          echo "=== LOADER MIXIN COMPAT LEVELS ==="
+          LJ=$(find "$HOME/.gradle" -name "fabric-loader-0.19.5.jar" | head -1)
+          echo "LOADERJAR=$LJ"
+          if [ -n "$LJ" ]; then
+            javap -cp "$LJ" 'org.spongepowered.asm.mixin.MixinEnvironment$CompatibilityLevel' 2>&1 | head -40 || true
+            if command -v unzip >/dev/null; then
+              echo "=== loader jar mixin dirs ==="
+              unzip -l "$LJ" | grep -iE "mixin/MixinEnvironment" | head -10 || true
+            fi
           fi
+          echo "=== Other jars in gradle cache with MixinEnvironment ==="
+          find "$HOME/.gradle" -name "*.jar" | head -200 | while read f; do
+            if unzip -l "$f" 2>/dev/null | grep -q "MixinEnvironment\$CompatibilityLevel"; then echo "HAS_MIXIN: $f"; fi
+          done || true
