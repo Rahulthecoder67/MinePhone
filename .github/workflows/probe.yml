@@ -64,13 +64,14 @@ jobs:
 
       - name: Probe API
         run: |
+          MX=$(find "$HOME/.gradle" -name "sponge-mixin-*.jar" | head -1)
+          echo "MIXINJAR=$MX"
+          echo "=== All CompatibilityLevel constants ==="
+          javap -cp "$MX" 'org.spongepowered.asm.mixin.MixinEnvironment$CompatibilityLevel' 2>&1 | grep -oE 'JAVA_[0-9]+' | sort -u -V | tr '\n' ' '
+          echo ""
           J=$(find . -name "minecraft-merged-*.jar" | grep -v sources | head -1)
           echo "MCJAR=$J"
-          echo "=== AbstractClientPlayer full FOV/rotate ==="
-          javap -cp "$J" net.minecraft.client.player.AbstractClientPlayer 2>&1 | grep -iE "fov|FieldOfView" || true
-          echo "=== Options fov field ==="
-          javap -cp "$J" net.minecraft.client.Options 2>&1 | grep -iE "fov" || true
-          echo "=== Mixin CompatibilityLevel enum ==="
-          MX=$(find "$HOME/.gradle" -name "sponge-mixin-0.17.4*.jar" | head -1)
-          echo "MIXINJAR=$MX"
-          javap -cp "$MX" 'org.spongepowered.asm.mixin.MixinEnvironment$CompatibilityLevel' 2>&1 | head -50 || true
+          echo "=== AbstractClientPlayer getFieldOfViewModifier ==="
+          javap -cp "$J" -p net.minecraft.client.player.AbstractClientPlayer 2>&1 | grep -i "FieldOfView" || true
+          echo "=== LocalPlayer overrides ==="
+          javap -cp "$J" -p net.minecraft.client.player.LocalPlayer 2>&1 | grep -i "FieldOfView" || true
